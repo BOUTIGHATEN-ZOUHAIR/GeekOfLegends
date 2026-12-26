@@ -57,7 +57,7 @@ class Warrior extends Hero {
     }
 }
 
-class Mage extends hero {
+class Mage extends Hero {
     constructor(name, hp, attack) {
         super(name, hp, attack)
         this.mana = random([7, 9, 11])
