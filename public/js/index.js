@@ -45,7 +45,7 @@ class Warrior extends Hero {
     }
     play(boss) {
         this.rage++
-        if (this.rage == 4) {
+        if (this.rage >= 4) {
             console.log(this.name + " t3assab ");
             this.hit(boss, Math.round(this.attack * 1.25))
             this.rage = 0
@@ -61,15 +61,16 @@ class Mage extends Hero {
     constructor(name, hp, attack) {
         super(name, hp, attack)
         this.mana = random([7, 9, 11])
+        this.maxMana = 11
     }
     play(boss) {
-        if (this.name >= 2) {
-            this.name -= 2
-            this.hit(boss,this.attack)
-            this.hit(this.name + " b9a lih " + this.mana + " mana")
+        if (this.mana >= 2) {
+            this.mana -= 2
+            this.hit(boss, this.attack)
+            console.log(this.name + " b9a lih " + this.mana + " mana");
         } else {
-            this.name += 7
-            console.log(this.name + " kayrtah, daba 3ado f mana : " + this.mana +"  mana");
+            this.mana = Math.min(this.mana + 7, this.maxMana)
+            console.log(this.name + " kayrtah, daba 3ado f mana : " + this.mana + "  mana");
         }
     }
 }
@@ -77,6 +78,7 @@ class Archer extends Hero {
     constructor(name, hp, attack) {
         super(name, hp, attack)
         this.arrows = random([7, 8, 9, 10, 11])
+        this.maxArrows = 11
     }
     play(boss) {
         if (this.arrows >= 2) {
@@ -85,7 +87,8 @@ class Archer extends Hero {
             this.arrows += 1
             console.log(this.name + " b9a lih " + this.arrows + " arrows.");
         } else {
-            this.arrows += 6
+            this.arrows = Math.min(this.arrows + 6, this.maxArrows)
+
             console.log(this.name + " kayjma3 o db 3ado " + this.arrows + " arrows");
         }
     }
@@ -108,7 +111,10 @@ function clean(text) {
 function askName(type) {
     let name = ""
     while (name == "") {
-        name = prompt("smya ta3 " + type + " : ").trim()
+        let answer = prompt("smya ta3 " + type + " : ")
+        if (answer !== null) {
+            name = answer.trim()
+        }
     }
     return name
 }
@@ -132,7 +138,7 @@ console.log("l boss hwa " + boss.name + " : " + boss.hp + " HP, " + boss.attack 
 
 //  the heroes
 let totalHp = 600
-let totalAttack = 350
+let totalAttack = 200
 
 console.log("3adkom " + totalHp + " HP o " + totalAttack + " attack bach t9asmohom 3likom .");
 
@@ -161,14 +167,14 @@ let heroes = [
 
 for (let i = 0; i < heroes.length; i++) {
     let hero = heroes[i]
-    let stance = clean(prompt("stace dyal " + hero.name + " (attack / defanse / normal):"))
-    while (stance != "attack" && stance != "defanse" && stance != "normal") {
-        stance = clean(prompt("Kteb attack ola defanse ola normal: "))
+    let stance = clean(prompt("stace dyal " + hero.name + " (attack / defense / normal):") || "")
+    while (stance != "attack" && stance != "defense" && stance != "normal") {
+        stance = clean(prompt("Kteb attack ola defense ola normal: "))
     }
 
     if (stance == "attack") {
         hero.attackStence()
-    } else if (stance == "defanse") {
+    } else if (stance == "defense") {
         hero.defense()
     }
     console.log(hero.name + " : " + hero.hp + " HP " + hero.attack + " attack .");
@@ -179,17 +185,19 @@ for (let i = 0; i < heroes.length; i++) {
 while (heroes.length > 0 && boss.hp > boss.maxHp * 0.2) {
     prompt(" dghat enter ")
     for (let i = 0; i < heroes.length; i++) {
-        if (boss.hp > boss.maxHp * 0.2) { 
+        if (boss.hp > boss.maxHp * 0.2) {
             if (heroes[i].hp > 0) {
-            heroes[i].play(boss)
-        }
+                heroes[i].play(boss)
+            }
         }
     }
     if (boss.hp > boss.maxHp * 0.2) {
         let targets = []
         for (let i = 0; i < heroes.length; i++) {
-            for (let j = 0; j < heroes[i].chance; j++) {
-                targets.push(heroes[i])
+            if (heroes[i].hp > 0) {
+                for (let j = 0; j < heroes[i].chance; j++) {
+                    targets.push(heroes[i])
+                }
             }
         }
 
@@ -210,25 +218,25 @@ while (heroes.length > 0 && boss.hp > boss.maxHp * 0.2) {
 //  mrhlat l2ss2illa (riddle)
 
 if (heroes.length > 0) {
-    
+
     let indexQuestion = 'what is the index of the first "i" in this question? '
-    let riddle= random([
-        { question: indexQuestion,answers:[String(indexQuestion.indexOf("i"))]},
-        { question: "hajit 3la sad bant sad li katgol une foit tbda tdwi matb9ach ana idan ana chkon? ",answers:["samt","Silence","skat","s9il"]},
-        { question: "hajitak 3la jarbitna matdwa oflossna maythassbo okhon ahona mn hna lhna, achnahoma ?",answers:["sma , njom ol9amar"]},
-        { question: "achno lkharij ta3 Math.floor(1.3 * 10) ?",answers:[String(Math.floor(1.3 * 10))]}
+    let riddle = random([
+        { question: indexQuestion, answers: [String(indexQuestion.indexOf("i"))] },
+        { question: "hajit 3la sad bant sad li katgol une foit tbda tdwi matb9ach ana idan ana chkon? ", answers: ["samt", "Silence", "skat", "s9il"] },
+        { question: "hajitak 3la jarbitna matdwa oflossna maythassbo okhon ahona mn hna lhna, achnahoma ?", answers: ["sma , njom ol9amar"] },
+        { question: "achno lkharij ta3 Math.floor(1.3 * 10) ?", answers: [String(Math.floor(1.3 * 10))] }
     ])
 
     let tries = 3
     let win = false
     console.log("");
-    console.log(boss.name + " kayswlkom "+riddle.question);
+    console.log(boss.name + " kayswlkom " + riddle.question);
 
-    while (tries >0 && !win){
+    while (tries > 0 && !win) {
 
-        let answer = clean(prompt("jawb ( "+tries+" mohawalat): "))
-        for (let i=0;i < riddle.answers[i].length;i++){
-            if (answers.includes(riddle.answers[i])) {
+        let answer = clean(prompt("jawb ( " + tries + " mohawalat): ") || "")
+        for (let i = 0; i < riddle.answers.length; i++) {
+            if (answer == clean(riddle.answers[i])) {
                 win = true
                 break
             }
@@ -236,21 +244,21 @@ if (heroes.length > 0) {
         tries--
     }
 
-    if (win){
-        boss.hp = 0 
-        console.log("barvo ljwab shih "+boss.name+" tghlab");
-        
-    }else{
-        for (let i=0;i< heroes.length;i++){
+    if (win) {
+        boss.hp = 0
+        console.log("barvo ljwab shih " + boss.name + " tghlab");
+
+    } else {
+        for (let i = 0; i < heroes.length; i++) {
             heroes[i].hp = 0
-            console.log(heroes[i].name+ " mat");
+            console.log(heroes[i].name + " mat");
         }
-        console.log(boss.name+" rbah");
-        
+        console.log(boss.name + " rbah");
+
     }
-    
-}else{
-    console.log(" kolchi mat. "+boss.name+" rabh");
+
+} else {
+    console.log(" kolchi mat. " + boss.name + " rabh");
     console.log(" Game Over");
-    
+
 }
